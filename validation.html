@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desalination Plant Simulation — Validation</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h2>Desalination Plant Simulation</h2>
+<p>Single-pass seawater RO<br>1,000 m³/day</p>
+<a href="index.html">Home — Problem</a>
+<a href="simulator.html">Simulator</a>
+<a href="model.html">Model</a>
+<a href="tasks.html">Tasks</a>
+<a href="validation.html" class="active">Validation</a>
+<p class="back">Runs entirely client-side.<br>GitHub Pages site.</p>
+</nav>
+<main class="main">
+<h1>Validation — check the code against these targets</h1>
+<p>Run all three cases through the implementation before publishing. Flows, pressures and SEC should match to the figures shown; concentrations and fluxes are accepted within ±10% to allow for iteration and rounding differences. A case outside tolerance means the model is wrong — do not adjust the targets to fit the code.</p>
+<p>This page runs the same <code>solve()</code> function from <code>model.js</code> as the Simulator page, and shows PASS/FAIL per quantity.</p>
+<table id="valTable">
+<tr><th>Quantity</th><th>Case A — Base<br>35,000 mg/L, 25 °C, R 40%, Pf 60 bar</th><th>Case B — Warm seawater<br>35,000 mg/L, 30 °C, R 40%, Pf 60 bar</th><th>Case C — Brackish feed<br>5,000 mg/L, 25 °C, R 75%, Pf 15 bar</th></tr>
+</table>
+<p id="valSummary"></p>
+<p class="small">Case B isolates temperature: A and B both rise, so flux and salt passage rise together and permeate quality worsens even though SEC is unchanged. Case C isolates recovery and salinity together: the energy per cubic metre collapses, but at 75% recovery the concentrate osmotic pressure climbs to about 15 bar, leaving an NDP of only about 4 bar — so on this train the flux, and therefore the output the installed area can deliver (about 180 m³/day), is the real limit.</p>
+<p class="small">Back to <a href="index.html">Home</a> or the <a href="simulator.html">Simulator</a>.</p>
+</main>
+</div>
+<script src="model.js"></script>
+<script>
+const cases=[
+ {Cf:35000,T:25,R:0.40,Pf:60,targets:{Qf:2500,Qc:1500,Cc:58200,piAvg:36.3,NDP:22.3,Jw:19.0,Cp:196,rej:99.4,secNo:5.21,secEr:2.34,Areq:2198}},
+ {Cf:35000,T:30,R:0.40,Pf:60,targets:{Qf:2500,Qc:1500,Cc:58180,piAvg:36.3,NDP:22.3,Jw:22.0,Cp:236,rej:99.3,secNo:5.21,secEr:2.34,Areq:1892}},
+ {Cf:5000,T:25,R:0.75,Pf:15,targets:{Qf:1333,Qc:333,Cc:19210,piAvg:9.4,NDP:4.3,Jw:3.6,Cp:262,rej:94.8,secNo:0.69,secEr:0.55,Areq:11510}}
+];
+const rows=[['Feed flow Qf (m³/day)','Qf',0],['Concentrate flow Qc (m³/day)','Qc',0],['Concentrate TDS Cc (mg/L)','Cc',0],['Average osmotic pressure πavg (bar)','piAvg',1],['Net driving pressure (bar)','NDP',1],['Average flux Jw (L/m²/h)','Jw',1],['Permeate TDS Cp (mg/L)','Cp',0],['Salt rejection (%)','rej',1],['SEC, no ERD (kWh/m³)','secNo',2],['SEC, with ERD (kWh/m³)','secEr',2],['Membrane area required (m²)','Areq',0]];
+(function buildValidation(){
+  const t=document.getElementById('valTable'); let allPass=true;
+  rows.forEach(([label,key,d])=>{
+    const tr=document.createElement('tr'); tr.innerHTML='<td>'+label+'</td>'+cases.map(c=>{
+      const r=solve(c.Cf,c.T,c.R,c.Pf); const got=r[key]; const tgt=c.targets[key];
+      const tol=(key==='Qf'||key==='Qc')?0.01:0.10; const pass=Math.abs(got-tgt)/tgt<=tol; if(!pass) allPass=false;
+      return '<td>'+fmt(got,d)+' <span class="small">(target '+fmt(tgt,d)+')</span> <span class="'+(pass?'pass':'fail')+'">'+(pass?'PASS':'FAIL')+'</span></td>';
+    }).join(''); t.appendChild(tr);
+  });
+  document.getElementById('valSummary').innerHTML=allPass?'<span class="pass">All three validation cases PASS within tolerance.</span>':'<span class="fail">One or more validation checks FAIL — do not publish until the model is fixed.</span>';
+})();
+</script>
+</body>
+</html>

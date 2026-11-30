@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desalination Plant Simulation — Model</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h2>Desalination Plant Simulation</h2>
+<p>Single-pass seawater RO<br>1,000 m³/day</p>
+<a href="index.html">Home — Problem</a>
+<a href="simulator.html">Simulator</a>
+<a href="model.html" class="active">Model</a>
+<a href="tasks.html">Tasks</a>
+<a href="validation.html">Validation</a>
+<p class="back">Runs entirely client-side.<br>GitHub Pages site.</p>
+</nav>
+<main class="main">
+<h1>Model to implement</h1>
+<p>Solution-diffusion model with the average bulk concentration on the feed side. Concentrations C are in mg/L in the balances and in g/L in the osmotic-pressure correlation. Solve the permeate concentration iteratively: Cp appears on both sides of the salt-flux equation.</p>
+<p>The simulator and validation pages both call the same implementation in <code>model.js</code> (<code>solve()</code>).</p>
+<ol>
+<li>Overall and salt balances: Qf = Qp + Qc and Qf·Cf = Qp·Cp + Qc·Cc, with R = Qp/Qf</li>
+<li>Osmotic pressure (bar): π = 0.78 × C, C in g/L; π<sub>avg</sub> is the mean of feed and concentrate values, Cm = (Cf + Cc)/2</li>
+<li>Temperature correction: A<sub>T</sub> = A<sub>25</sub> × 1.03<sup>(T−25)</sup>, B<sub>T</sub> = B<sub>25</sub> × 1.07<sup>(T−25)</sup></li>
+<li>Net driving pressure: NDP = Pf − Pp − ΔP/2 − (π<sub>avg</sub> − π<sub>p</sub>)</li>
+<li>Water and salt flux: Jw = A<sub>T</sub> × NDP, Js = B<sub>T</sub> × (Cm − Cp), Cp = Js/Jw, rejection = 1 − Cp/Cf</li>
+<li>SEC, no energy recovery (kWh/m³): SEC = Pf·Qf / (36 × η<sub>pump</sub> × Qp), P in bar, Q in m³/h</li>
+<li>SEC, with pressure exchanger: SEC = [Pf·Qf − η<sub>ERD</sub>·Pc·Qc] / (36 × η<sub>pump</sub> × Qp), with Pc = Pf − ΔP</li>
+</ol>
+<h2>Assumptions</h2>
+<p>Steady state; TDS treated as NaCl-equivalent; no concentration polarisation and no mass-transfer limitation beyond the stated A and B values; no fouling in the base case; constant ΔP and efficiencies across the study ranges. Optional extension: apply a fouling factor of 0.85 to A<sub>T</sub>.</p>
+<h2>Solution procedure</h2>
+<ol>
+<li>From Qp and R, get Qf and Qc. Guess Cp = 200 mg/L.</li>
+<li>From the salt balance, get Cc, then Cm and π<sub>avg</sub>.</li>
+<li>Correct A and B to the feed temperature.</li>
+<li>Compute NDP, Jw and Js.</li>
+<li>Update Cp = Js/Jw and repeat until Cp changes by less than 0.1 mg/L between iterations.</li>
+<li>With Cp converged, compute rejection, A<sub>req</sub> = Qp/Jw and both SEC values.</li>
+</ol>
+<p>Membrane area required at any operating point is A<sub>req</sub> = Qp/Jw, with Qp in L/h and Jw in L/m²/h. Compare it with the installed 2,083 m² in every task — an operating point is only feasible for this train if the installed area can deliver it.</p>
+<p class="small">Implementation note: this site implements the model in plain JavaScript (<code>model.js</code>), so it runs entirely client-side with no backend — the same algebraic model the problem sheet recommends for a standalone WebAssembly build on GitHub Pages. A Rust/C++ WASM build would compile these same equations; it is not required for the demo to work.</p>
+<p class="small">Next: <a href="tasks.html">Tasks</a>.</p>
+</main>
+</div>
+</body>
+</html>

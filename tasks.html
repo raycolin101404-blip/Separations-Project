@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desalination Plant Simulation — Tasks</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h2>Desalination Plant Simulation</h2>
+<p>Single-pass seawater RO<br>1,000 m³/day</p>
+<a href="index.html">Home — Problem</a>
+<a href="simulator.html">Simulator</a>
+<a href="model.html">Model</a>
+<a href="tasks.html" class="active">Tasks</a>
+<a href="validation.html">Validation</a>
+<p class="back">Runs entirely client-side.<br>GitHub Pages site.</p>
+</nav>
+<main class="main">
+<h1>Tasks</h1>
+<p><strong>Task 1 — Base case.</strong> At the base-case conditions, calculate Qf, Qc, Cc, π<sub>feed</sub>, π<sub>conc</sub>, π<sub>avg</sub>, NDP, Jw, Cp, salt rejection, membrane area required, and SEC with and without energy recovery. Compare the required area with the installed 2,083 m²: state the flux implied by the installed area, the feed pressure that would close any gap, and whether the base case is feasible as configured. Note: the base case needs about 2,198 m², so about 61 bar closes the gap.</p>
+<p><strong>Task 2 — Parametric study.</strong> Vary one variable at a time: recovery 30 to 50%, feed pressure 50 to 70 bar, temperature 15 to 35 °C, feed salinity 30,000 to 40,000 mg/L. Produce three plots — average flux against feed pressure, permeate TDS against recovery, and SEC against recovery (both energy cases on one axes). For each variable, state in one or two sentences why the outputs move the way they do, using the model equations rather than the plot alone. The <a href="simulator.html">Simulator</a> page regenerates these plots live.</p>
+<p><strong>Task 3 — Energy and cost.</strong> Using the cost data on the <a href="index.html">Home</a> page, build up the levelised cost of water ($/m³) for the base case with energy recovery: annualised capital, electricity, membrane replacement, chemicals, labour and maintenance, each shown separately and as a share of the total. Repeat the electricity line without energy recovery and state the annual saving the pressure exchanger delivers. Identify the main cost driver and say what that implies for where design effort should go.</p>
+<p><strong>Task 4 — Optimisation.</strong> Over feed pressures of 50 to 70 bar and recoveries of 30 to 50%, find the operating point that minimises SEC with energy recovery, subject to Cp &lt; 500 mg/L, Jw &lt; 25 L/m²/h and Pf &lt; 82.7 bar. Report the optimum pressure, recovery and SEC, name the active constraint (or the boundary of the search range) that sets it, and report the membrane area the optimum would require. Comment on whether the SEC optimum is also the lowest-cost design once Task 3 is taken into account.</p>
+<p><strong>Task 5 — Web demo.</strong> Publish the simulator as a publicly accessible website demo, ideally a standalone WebAssembly build hosted on GitHub Pages, running entirely client-side. This site is that demo: live inputs and outputs with no reload, warning flags, plots regenerated from the same model code, and the <a href="validation.html">Validation</a> page.</p>
+<p><strong>One model, everywhere.</strong> The base-case calculation, the plots, the optimiser and the web demo must all call the same model implementation. A demo whose live outputs disagree with its own validation page has not met Task 5, however polished it looks.</p>
+<h2>Deliverables</h2>
+<ol><li>Public demo link — the live GitHub Pages site, reachable with no login, with the validation panel passing all three cases.</li><li>Source repository — the full simulator source, in a form a marker can rebuild or rerun locally from the README alone.</li><li>README / documentation page — the model equations as implemented, every assumption, the input ranges and limits, and how the validation cases were run.</li><li>Short results summary — Task 1 base-case table, Task 2 plots, Task 3 cost build-up with the main cost driver named, and Task 4 optimum with its active constraint and required area.</li></ol>
+<h2>How the work will be judged</h2>
+<ul>
+<li>The base case reproduces the validation targets within tolerance, with the iteration on Cp actually solved rather than assumed away.</li>
+<li>Trends in Task 2 are explained from the equations — osmotic pressure, driving force and salt passage — not just described.</li>
+<li>The cost build-up is itemised, sums to the stated total, and the energy-recovery saving is quantified per year and per cubic metre.</li>
+<li>The optimum in Task 4 is feasible, its active constraint is correctly named, and the area consequence is reported.</li>
+<li>The demo is reachable at a public link, works on first load with no login, and its validation page passes all three cases.</li>
+</ul>
+<p class="small">Next: <a href="validation.html">Validation</a>.</p>
+</main>
+</div>
+</body>
+</html>

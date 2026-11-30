@@ -11,10 +11,19 @@ Then the site is at `https://raycolin101404-blip.github.io/Separations-Project/`
 
 ## What is in this repository
 
-- `index.html` — the whole demo in one file: problem statement, interactive
-  simulator, three plots regenerated from the model, cost build-up, and the
-  validation panel.
+- `index.html` — Home: problem statement, base case, given data and cost data.
+- `simulator.html` — interactive simulator, three plots regenerated from the
+  model, and the cost build-up.
+- `model.html` — model equations, assumptions and solution procedure.
+- `tasks.html` — Tasks 1–5, deliverables and how the work will be judged.
+- `validation.html` — validation panel for the three test cases.
+- `model.js` — the shared RO model (`solve()`, `lcow()`, chart drawing),
+  used by the simulator and validation pages.
+- `style.css` — shared layout, including the left-hand sidebar navigation.
 - `.nojekyll` — tells GitHub Pages to serve the site as-is.
+
+Every page has the same left-hand sidebar. Each tab is a link to a separate
+page: Home, Simulator, Model, Tasks, Validation.
 
 ## Model
 
