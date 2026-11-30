@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desalination Plant Simulation — Single-pass Seawater RO, 1,000 m³/day</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:980px;margin:0 auto;padding:24px 16px 64px;color:#12212e;line-height:1.55;background:#fff}
+h1{font-size:1.9rem;line-height:1.2;margin:.2em 0} h2{margin-top:2.2em;border-top:1px solid #dbe4ea;padding-top:1em} h3{margin-top:1.5em}
+a{color:#0b6fa4} code{background:#eef3f6;padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0} th,td{border:1px solid #dbe4ea;padding:7px 9px;text-align:left;font-size:.95rem} th{background:#eef3f6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px} @media(max-width:700px){.grid{grid-template-columns:1fr}}
+.card{border:1px solid #dbe4ea;border-radius:10px;padding:16px;background:#f8fbfc}
+label{display:block;margin:14px 0 4px;font-weight:600} input[type=range]{width:100%} input[type=number]{width:110px;padding:6px}
+.output{font-size:1.25rem;font-weight:700} .warn{background:#fff3cd;border:1px solid #e6c200;border-radius:8px;padding:10px 12px;margin:10px 0} .ok{background:#e6f4ea;border:1px solid #7fb98a;border-radius:8px;padding:10px 12px;margin:10px 0}
+.pass{color:#137333;font-weight:700} .fail{color:#b3261e;font-weight:700}
+canvas{width:100%;height:220px;border:1px solid #dbe4ea;border-radius:8px;background:#fff}
+.small{color:#51606e;font-size:.9rem} .pill{display:inline-block;background:#eef3f6;border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+<p><span class="pill">Separations Project</span> <span class="pill">GitHub Pages</span> <span class="pill">Runs entirely client-side</span></p>
+<h1>Desalination Plant Simulation</h1>
+<p><strong>Single-pass seawater reverse osmosis (SWRO) plant — 1,000 m³/day permeate.</strong></p>
+<p>Design and build an interactive simulator for a small seawater RO plant producing drinking water. The plant takes in seawater, pressurises it against spiral-wound membranes, and splits it into a low-salinity permeate stream and a concentrated brine stream discharged through an energy-recovery device.</p>
+<p>Change the feed salinity, temperature, recovery and feed pressure below and see immediately what happens to permeate quality, membrane flux, energy use and water cost. The simulator flags any operating point that breaks a stated design limit.</p>
+<p><a href="#simulator">Open the simulator</a> · <a href="#validation">Validation</a> · <a href="#model">Model</a> · <a href="#tasks">Tasks</a></p>
+</header>
+
+<section>
+<h2>Base case and configuration</h2>
+<table>
+<tr><th>Quantity</th><th>Symbol</th><th>Base-case value</th></tr>
+<tr><td>Permeate production</td><td>Qp</td><td>1,000 m³/day (41.7 m³/h)</td></tr>
+<tr><td>Feed salinity (TDS, NaCl-equivalent)</td><td>Cf</td><td>35,000 mg/L</td></tr>
+<tr><td>Feed temperature</td><td>Tf</td><td>25 °C</td></tr>
+<tr><td>Recovery, R = Qp / Qf</td><td>R</td><td>40%</td></tr>
+<tr><td>Feed pressure</td><td>Pf</td><td>60 bar</td></tr>
+<tr><td>Configuration</td><td>—</td><td>1 train, 8 pressure vessels in parallel</td></tr>
+<tr><td>Elements per vessel / total elements</td><td>—</td><td>7 / 56</td></tr>
+<tr><td>Membrane area per element / total installed</td><td>Am</td><td>37.2 m² / 2,083 m²</td></tr>
+</table>
+<p>Base-case flows from the balances: feed Qf = 2,500 m³/day, concentrate Qc = 1,500 m³/day at Pc = 58 bar, through a pressure exchanger (η<sub>ERD</sub> = 95%).</p>
+<h3>Given data</h3>
+<table>
+<tr><th>Item</th><th>Value</th><th>Design limit</th><th>Value</th></tr>
+<tr><td>Water permeability at 25 °C, A<sub>25</sub></td><td>0.85 L/m²/h/bar</td><td>Maximum feed pressure</td><td>82.7 bar</td></tr>
+<tr><td>Salt permeability at 25 °C, B<sub>25</sub></td><td>0.08 L/m²/h</td><td>Maximum average flux</td><td>25 L/m²/h</td></tr>
+<tr><td>Pressure drop across vessels, ΔP</td><td>2 bar</td><td>Maximum permeate TDS</td><td>500 mg/L</td></tr>
+<tr><td>Permeate back-pressure, Pp</td><td>0.5 bar</td><td>Feed pressure study range</td><td>50 to 70 bar</td></tr>
+<tr><td>Pump efficiency, η<sub>pump</sub></td><td>80%</td><td>Recovery study range</td><td>30 to 50%</td></tr>
+<tr><td>Motor efficiency, η<sub>motor</sub></td><td>95%</td><td>Temperature study range</td><td>15 to 35 °C</td></tr>
+<tr><td>Pressure exchanger efficiency, η<sub>ERD</sub></td><td>95%</td><td>Feed salinity study range</td><td>30,000 to 40,000 mg/L</td></tr>
+</table>
+</section>
+
+<section id="simulator">
+<h2>Interactive simulator</h2>
+<div class="grid">
+<div class="card">
+<h3>Inputs</h3>
+<label for="cf">Feed salinity Cf: <span id="cfVal">35,000</span> mg/L</label>
+<input type="range" id="cf" min="5000" max="40000" step="500" value="35000">
+<label for="temp">Feed temperature: <span id="tempVal">25</span> °C</label>
+<input type="range" id="temp" min="15" max="35" step="1" value="25">
+<label for="rec">Recovery R: <span id="recVal">40</span>%</label>
+<input type="range" id="rec" min="30" max="75" step="1" value="40">
+<label for="pf">Feed pressure Pf: <span id="pfVal">60</span> bar</label>
+<input type="range" id="pf" min="15" max="82.7" step="0.5" value="60">
+<label><input type="checkbox" id="erd" checked> Energy recovery (pressure exchanger) on</label>
+<p class="small">Permeate production is fixed at Qp = 1,000 m³/day in the design basis. The sliders go wider than the study ranges so the validation cases (including brackish feed, 5,000 mg/L, 75% recovery, 15 bar) can be reproduced.</p>
+<button id="baseBtn" type="button">Reset to base case</button>
+<button id="brackBtn" type="button">Load brackish check case</button>
+</div>
+<div class="card">
+<h3>Live outputs</h3>
+<p>Feed flow Qf: <span class="output" id="oQf">—</span> m³/day</p>
+<p>Concentrate flow Qc: <span class="output" id="oQc">—</span> m³/day &nbsp;·&nbsp; Concentrate TDS Cc: <span class="output" id="oCc">—</span> mg/L</p>
+<p>Average osmotic pressure π<sub>avg</sub>: <span class="output" id="oPi">—</span> bar &nbsp;·&nbsp; Net driving pressure: <span class="output" id="oNdp">—</span> bar</p>
+<p>Average flux Jw: <span class="output" id="oJw">—</span> L/m²/h</p>
+<p>Permeate TDS Cp: <span class="output" id="oCp">—</span> mg/L &nbsp;·&nbsp; Salt rejection: <span class="output" id="oRej">—</span>%</p>
+<p>Membrane area required: <span class="output" id="oArea">—</span> m² (installed 2,083 m²)</p>
+<p>Deliverable with installed area: <span class="output" id="oDeliv">—</span> m³/day</p>
+<p>SEC, no energy recovery: <span class="output" id="oSecNo">—</span> kWh/m³</p>
+<p>SEC, with pressure exchanger: <span class="output" id="oSecEr">—</span> kWh/m³</p>
+<p>Levelised cost of water: <span class="output" id="oLcow">—</span> $/m³ <span class="small" id="oLcowNote"></span></p>
+<div id="warnings"></div>
+</div>
+</div>
+
+<h3>Cost build-up (base-case basis, 8,000 h/yr, 333,000 m³/yr)</h3>
+<table id="costTable">
+<tr><th>Item</th><th>$/m³</th><th>Share</th></tr>
+<tr><td>Annualised capital — $1.80m CAPEX, CRF 0.0937/yr</td><td id="cCap">—</td><td id="cCapS">—</td></tr>
+<tr><td>Electricity — SEC × $0.10/kWh</td><td id="cElec">—</td><td id="cElecS">—</td></tr>
+<tr><td>Membrane replacement — 56 × $750, 5-year life</td><td id="cMemb">—</td><td id="cMembS">—</td></tr>
+<tr><td>Chemicals</td><td>0.050</td><td id="cChemS">—</td></tr>
+<tr><td>Labour — $90,000/yr</td><td>0.270</td><td id="cLabS">—</td></tr>
+<tr><td>Maintenance — 2% of CAPEX/yr</td><td>0.108</td><td id="cMaintS">—</td></tr>
+<tr><td><strong>Total levelised cost</strong></td><td id="cTot"><strong>—</strong></td><td>100%</td></tr>
+</table>
+
+<h3>Plots — regenerated from the same model code</h3>
+<p class="small">Flux vs feed pressure (current Cf, T, R). Permeate TDS vs recovery and SEC vs recovery (current Cf, T, Pf).</p>
+<p><strong>Average flux vs feed pressure</strong></p><canvas id="chFlux" width="900" height="220"></canvas>
+<p><strong>Permeate TDS vs recovery</strong></p><canvas id="chCp" width="900" height="220"></canvas>
+<p><strong>SEC vs recovery</strong></p><canvas id="chSec" width="900" height="220"></canvas>
+</section>
+
+<section id="validation">
+<h2>Validation — check the code against these targets</h2>
+<p>Flows, pressures and SEC should match to the figures shown; concentrations and fluxes are accepted within ±10% to allow for iteration and rounding differences. A case outside tolerance means the model is wrong — do not adjust the targets to fit the code.</p>
+<table id="valTable">
+<tr><th>Quantity</th><th>Case A — Base<br>35,000 mg/L, 25 °C, R 40%, Pf 60 bar</th><th>Case B — Warm seawater<br>35,000 mg/L, 30 °C, R 40%, Pf 60 bar</th><th>Case C — Brackish feed<br>5,000 mg/L, 25 °C, R 75%, Pf 15 bar</th></tr>
+</table>
+<p id="valSummary"></p>
+<p class="small">Case B isolates temperature: A and B both rise, so flux and salt passage rise together and permeate quality worsens even though SEC is unchanged. Case C isolates recovery and salinity: energy per cubic metre collapses, but at 75% recovery the concentrate osmotic pressure climbs to about 15 bar, leaving an NDP of only about 4 bar — so on this train the flux, and therefore the output the installed area can deliver (about 180 m³/day), is the real limit.</p>
+</section>
+
+<section id="model">
+<h2>Model to implement</h2>
+<p>Solution-diffusion model with the average bulk concentration on the feed side. Concentrations C are in mg/L in the balances and in g/L in the osmotic-pressure correlation. Solve the permeate concentration iteratively: Cp appears on both sides of the salt-flux equation.</p>
+<ol>
+<li>Overall and salt balances: Qf = Qp + Qc and Qf·Cf = Qp·Cp + Qc·Cc, with R = Qp/Qf</li>
+<li>Osmotic pressure (bar): π = 0.78 × C, C in g/L; π<sub>avg</sub> is the mean of feed and concentrate values, Cm = (Cf + Cc)/2</li>
+<li>Temperature correction: A<sub>T</sub> = A<sub>25</sub> × 1.03<sup>(T−25)</sup>, B<sub>T</sub> = B<sub>25</sub> × 1.07<sup>(T−25)</sup></li>
+<li>Net driving pressure: NDP = Pf − Pp − ΔP/2 − (π<sub>avg</sub> − π<sub>p</sub>)</li>
+<li>Water and salt flux: Jw = A<sub>T</sub> × NDP, Js = B<sub>T</sub> × (Cm − Cp), Cp = Js/Jw, rejection = 1 − Cp/Cf</li>
+<li>SEC, no energy recovery (kWh/m³): SEC = Pf·Qf / (36 × η<sub>pump</sub> × Qp), P in bar, Q in m³/h</li>
+<li>SEC, with pressure exchanger: SEC = [Pf·Qf − η<sub>ERD</sub>·Pc·Qc] / (36 × η<sub>pump</sub> × Qp), with Pc = Pf − ΔP</li>
+</ol>
+<p><strong>Assumptions.</strong> Steady state; TDS treated as NaCl-equivalent; no concentration polarisation and no mass-transfer limitation beyond the stated A and B values; no fouling in the base case; constant ΔP and efficiencies across the study ranges. Optional extension: apply a fouling factor of 0.85 to A<sub>T</sub>.</p>
+<p><strong>Solution procedure.</strong> From Qp and R, get Qf and Qc. Guess Cp = 200 mg/L. From the salt balance, get Cc, then Cm and π<sub>avg</sub>. Correct A and B to the feed temperature. Compute NDP, Jw and Js. Update Cp = Js/Jw and repeat until Cp changes by less than 0.1 mg/L between iterations. Then compute rejection, A<sub>req</sub> = Qp/Jw and both SEC values.</p>
+<p class="small">Implementation note: this site implements the model in plain JavaScript in this single file, so it runs entirely client-side with no backend — the same algebraic model the problem sheet recommends for a standalone WebAssembly build on GitHub Pages. A Rust/C++ WASM build would compile these same equations; it is not required for the demo to work.</p>
+</section>
+
+<section id="tasks">
+<h2>Tasks</h2>
+<p><strong>Task 1 — Base case.</strong> At the Section 2 conditions, calculate Qf, Qc, Cc, π<sub>feed</sub>, π<sub>conc</sub>, π<sub>avg</sub>, NDP, Jw, Cp, salt rejection, membrane area required, and SEC with and without energy recovery. Compare the required area with the installed 2,083 m²: state the flux implied by the installed area, the feed pressure that would close any gap, and whether the base case is feasible as configured. Note: the base case needs about 2,198 m², so about 61 bar closes the gap.</p>
+<p><strong>Task 2 — Parametric study.</strong> Vary one variable at a time: recovery 30 to 50%, feed pressure 50 to 70 bar, temperature 15 to 35 °C, feed salinity 30,000 to 40,000 mg/L. Produce the three plots above. For each variable, state why the outputs move the way they do, using the model equations.</p>
+<p><strong>Task 3 — Energy and cost.</strong> Using the cost data above, build up the levelised cost of water ($/m³) for the base case with energy recovery, each item separately and as a share of the total. Repeat the electricity line without energy recovery and state the annual saving the pressure exchanger delivers. Identify the main cost driver.</p>
+<p><strong>Task 4 — Optimisation.</strong> Over feed pressures 50 to 70 bar and recoveries 30 to 50%, find the operating point that minimises SEC with energy recovery, subject to Cp &lt; 500 mg/L, Jw &lt; 25 L/m²/h and Pf &lt; 82.7 bar. Report the optimum, the active constraint (or search-range boundary), and the membrane area it would require. Comment on whether the SEC optimum is also the lowest-cost design.</p>
+<p><strong>Task 5 — Web demo.</strong> This page is the demo: live inputs and outputs with no reload, warning flags, plots regenerated from the same model code, and the validation panel above.</p>
+<h3>Deliverables</h3>
+<ol><li>Public demo link — this GitHub Pages site, reachable with no login, with the validation panel passing all three cases.</li><li>Source repository — the full simulator source, rebuildable/rerunnable locally from the README alone.</li><li>README / documentation — model equations, assumptions, input ranges and limits, and how validation was run.</li><li>Short results summary — Task 1 base-case table, Task 2 plots, Task 3 cost build-up, Task 4 optimum.</li></ol>
+</section>
+
+<footer>
+<p class="small">Source: Desalination Plant Simulation Problem — single-pass seawater RO, 1,000 m³/day. Repository: Separations-Project. To publish: Settings → Pages → Deploy from a branch → main, root (/).</p>
+</footer>
+
+<script>
+const QP=1000, AM=2083, A25=0.85, B25=0.08, DP=2, PP=0.5, ETA_P=0.80, ETA_ERD=0.95;
+function solve(Cf,T,R,Pf){
+  const Qf=QP/R, Qc=Qf-QP;
+  let Cp=200;
+  for(let i=0;i<100;i++){
+    const Cc=(Qf*Cf-QP*Cp)/Qc;
+    const Cm=(Cf+Cc)/2;
+    const piAvg=0.78*((Cf/1000)+(Cc/1000))/2;
+    const piP=0.78*(Cp/1000);
+    const NDP=Pf-PP-DP/2-(piAvg-piP);
+    const AT=A25*Math.pow(1.03,T-25), BT=B25*Math.pow(1.07,T-25);
+    const Jw=AT*NDP;
+    if(Jw<=0) return {Qf,Qc,Cc,Cm,piAvg,NDP,Jw:0,Cp:Cm,rej:0,Areq:Infinity,secNo:0,secEr:0,deliv:0};
+    const Js=BT*(Cm-Cp);
+    const CpNew=Js/Jw;
+    if(Math.abs(CpNew-Cp)<0.1){Cp=CpNew; break;}
+    Cp=CpNew;
+  }
+  const Cc=(Qf*Cf-QP*Cp)/Qc, Cm=(Cf+Cc)/2;
+  const piAvg=0.78*((Cf/1000)+(Cc/1000))/2, piP=0.78*(Cp/1000);
+  const NDP=Pf-PP-DP/2-(piAvg-piP);
+  const AT=A25*Math.pow(1.03,T-25), BT=B25*Math.pow(1.07,T-25);
+  const Jw=AT*NDP, Pc=Pf-DP;
+  const secNo=Pf*(Qf/24)/(36*ETA_P*(QP/24));
+  const secEr=(Pf*(Qf/24)-ETA_ERD*Pc*(Qc/24))/(36*ETA_P*(QP/24));
+  return {Qf,Qc,Cc,Cm,piAvg,NDP,Jw,Cp,rej:(1-Cp/Cf)*100,Areq:(QP*1000/24)/Jw,secNo,secEr,deliv:Jw*AM/1000*24};
+}
+function lcow(sec){
+  const cap=1800000*0.0937/333000, elec=sec*0.10, memb=56*750/5/333000, chem=0.05, lab=90000/333000, maint=1800000*0.02/333000;
+  const tot=cap+elec+memb+chem+lab+maint;
+  return {cap,elec,memb,chem,lab,maint,tot};
+}
+function fmt(n,d=1){return n===Infinity?'—':n.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});}
+function draw(canvas,xs,series){
+  const c=document.getElementById(canvas), ctx=c.getContext('2d');
+  const W=c.width,H=c.height; ctx.clearRect(0,0,W,H);
+  const allY=series.flatMap(s=>s.y); let ymin=Math.min(...allY), ymax=Math.max(...allY);
+  if(ymax-ymin<1e-9){ymax=ymin+1;} ymin=Math.min(0,ymin); const pad=8, y0=H-28, y1=12, x0=52, x1=W-12;
+  ctx.strokeStyle='#dbe4ea'; ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y0); ctx.moveTo(x0,y0); ctx.lineTo(x0,y1); ctx.stroke();
+  ctx.fillStyle='#51606e'; ctx.font='12px sans-serif';
+  ctx.fillText(fmt(ymax,1),4,y1+4); ctx.fillText(fmt(ymin,1),4,y0);
+  series.forEach((s,si)=>{
+    ctx.strokeStyle=si===0?'#0b6fa4':'#c0392b'; ctx.lineWidth=2; ctx.beginPath();
+    s.y.forEach((y,i)=>{const x=x0+(xs[i]-xs[0])/(xs[xs.length-1]-xs[0])*(x1-x0); const yy=y0-(y-ymin)/(ymax-ymin)*(y0-y1); i?ctx.lineTo(x,yy):ctx.moveTo(x,yy);});
+    ctx.stroke();
+    ctx.fillStyle=ctx.strokeStyle; ctx.fillText(s.label, x0+8+si*150, 16);
+  });
+  ctx.fillStyle='#51606e'; ctx.fillText(String(xs[0]),x0,y0+16); ctx.fillText(String(xs[xs.length-1]),x1-40,y0+16);
+}
+function update(){
+  const Cf=+document.getElementById('cf').value, T=+document.getElementById('temp').value;
+  const R=+document.getElementById('rec').value/100, Pf=+document.getElementById('pf').value, erd=document.getElementById('erd').checked;
+  document.getElementById('cfVal').textContent=Cf.toLocaleString(); document.getElementById('tempVal').textContent=T;
+  document.getElementById('recVal').textContent=Math.round(R*100); document.getElementById('pfVal').textContent=Pf;
+  const r=solve(Cf,T,R,Pf);
+  const sec=erd?r.secEr:r.secNo, cost=lcow(sec);
+  const set=(id,v)=>document.getElementById(id).textContent=v;
+  set('oQf',fmt(r.Qf,0)); set('oQc',fmt(r.Qc,0)); set('oCc',fmt(r.Cc,0)); set('oPi',fmt(r.piAvg,1)); set('oNdp',fmt(r.NDP,1));
+  set('oJw',fmt(r.Jw,1)); set('oCp',fmt(r.Cp,0)); set('oRej',fmt(r.rej,1)); set('oArea',fmt(r.Areq,0)); set('oDeliv',fmt(r.deliv,0));
+  set('oSecNo',fmt(r.secNo,2)); set('oSecEr',fmt(r.secEr,2)); set('oLcow',fmt(cost.tot,3));
+  document.getElementById('oLcowNote').textContent=erd?'(with energy recovery)':'(without energy recovery)';
+  const w=[]; if(Pf>82.7) w.push('Feed pressure exceeds 82.7 bar.'); if(r.Jw>25) w.push('Average flux exceeds 25 L/m²/h.'); if(r.Cp>500) w.push('Permeate TDS exceeds 500 mg/L.'); if(r.Areq>AM) w.push('Membrane area required ('+fmt(r.Areq,0)+' m²) exceeds installed 2,083 m² — this train cannot deliver 1,000 m³/day at this point.');
+  document.getElementById('warnings').innerHTML=w.length?'<div class="warn"><strong>Warning:</strong> '+w.join(' ')+'</div>':'<div class="ok">All design limits met at this operating point.</div>';
+  const setC=(id,v,s)=>{document.getElementById(id).textContent=fmt(v,3); document.getElementById(id+'S').textContent=fmt(v/cost.tot*100,1)+'%';};
+  setC('cCap',cost.cap); setC('cElec',cost.elec); setC('cMemb',cost.memb);
+  document.getElementById('cChemS').textContent=fmt(cost.chem/cost.tot*100,1)+'%'; document.getElementById('cLabS').textContent=fmt(cost.lab/cost.tot*100,1)+'%'; document.getElementById('cMaintS').textContent=fmt(cost.maint/cost.tot*100,1)+'%';
+  document.getElementById('cTot').textContent=fmt(cost.tot,3);
+  // plots
+  let xs=[], ys=[]; for(let p=40;p<=70;p+=2){xs.push(p); ys.push(solve(Cf,T,R,p).Jw);} draw('chFlux',xs,[{label:'Jw (L/m²/h)',y:ys}]);
+  xs=[]; ys=[]; for(let rr=30;rr<=75;rr+=3){xs.push(rr); ys.push(solve(Cf,T,rr/100,Pf).Cp);} draw('chCp',xs,[{label:'Cp (mg/L)',y:ys}]);
+  xs=[]; let y1=[], y2=[]; for(let rr=30;rr<=75;rr+=3){xs.push(rr); const s=solve(Cf,T,rr/100,Pf); y1.push(s.secNo); y2.push(s.secEr);} draw('chSec',xs,[{label:'SEC no ERD',y:y1},{label:'SEC with ERD',y:y2}]);
+}
+const cases=[
+ {name:'Case A — Base',Cf:35000,T:25,R:0.40,Pf:60,targets:{Qf:2500,Qc:1500,Cc:58200,piAvg:36.3,NDP:22.3,Jw:19.0,Cp:196,rej:99.4,secNo:5.21,secEr:2.34,Areq:2198}},
+ {name:'Case B — Warm',Cf:35000,T:30,R:0.40,Pf:60,targets:{Qf:2500,Qc:1500,Cc:58180,piAvg:36.3,NDP:22.3,Jw:22.0,Cp:236,rej:99.3,secNo:5.21,secEr:2.34,Areq:1892}},
+ {name:'Case C — Brackish',Cf:5000,T:25,R:0.75,Pf:15,targets:{Qf:1333,Qc:333,Cc:19210,piAvg:9.4,NDP:4.3,Jw:3.6,Cp:262,rej:94.8,secNo:0.69,secEr:0.55,Areq:11510}}
+];
+const rows=[['Feed flow Qf (m³/day)','Qf',0],['Concentrate flow Qc (m³/day)','Qc',0],['Concentrate TDS Cc (mg/L)','Cc',0],['Average osmotic pressure πavg (bar)','piAvg',1],['Net driving pressure (bar)','NDP',1],['Average flux Jw (L/m²/h)','Jw',1],['Permeate TDS Cp (mg/L)','Cp',0],['Salt rejection (%)','rej',1],['SEC, no ERD (kWh/m³)','secNo',2],['SEC, with ERD (kWh/m³)','secEr',2],['Membrane area required (m²)','Areq',0]];
+(function buildValidation(){
+  const t=document.getElementById('valTable'); let allPass=true;
+  rows.forEach(([label,key,d])=>{
+    const tr=document.createElement('tr'); tr.innerHTML='<td>'+label+'</td>'+cases.map(c=>{
+      const r=solve(c.Cf,c.T,c.R,c.Pf); const got=r[key]; const tgt=c.targets[key];
+      const tol=(key==='Qf'||key==='Qc')?0.01:0.10; const pass=Math.abs(got-tgt)/tgt<=tol; if(!pass) allPass=false;
+      return '<td>'+fmt(got,d)+' <span class="small">(target '+fmt(tgt,d)+')</span> <span class="'+(pass?'pass':'fail')+'">'+(pass?'PASS':'FAIL')+'</span></td>';
+    }).join(''); t.appendChild(tr);
+  });
+  document.getElementById('valSummary').innerHTML=allPass?'<span class="pass">All three validation cases PASS within tolerance.</span>':'<span class="fail">One or more validation checks FAIL — do not publish until the model is fixed.</span>';
+})();
+['cf','temp','rec','pf','erd'].forEach(id=>document.getElementById(id).addEventListener('input',update));
+document.getElementById('baseBtn').addEventListener('click',()=>{document.getElementById('cf').value=35000;document.getElementById('temp').value=25;document.getElementById('rec').value=40;document.getElementById('pf').value=60;document.getElementById('erd').checked=true;update();});
+document.getElementById('brackBtn').addEventListener('click',()=>{document.getElementById('cf').value=5000;document.getElementById('temp').value=25;document.getElementById('rec').value=75;document.getElementById('pf').value=15;document.getElementById('erd').checked=true;update();});
+update();
+</script>
+</body>
+</html>
