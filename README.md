@@ -28,7 +28,7 @@ Then the site is at `https://raycolin101404-blip.github.io/Separations-Project/`
 - `.nojekyll` — tells GitHub Pages to serve the site as-is.
 
 Every page has the same left-hand sidebar. Each tab is a link to a separate
-page: Home, Results, Simulator, Model, Tasks, Validation.
+page: Home, Tasks, Results, Simulator, Model, Validation.
 
 ## Results in brief
 
