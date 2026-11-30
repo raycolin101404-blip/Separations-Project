@@ -12,6 +12,7 @@
 <h2>Desalination Plant Simulation</h2>
 <p>Single-pass seawater RO<br>1,000 m³/day</p>
 <a href="index.html" class="active">Home — Problem</a>
+<a href="results.html">Results — Solved</a>
 <a href="simulator.html">Simulator</a>
 <a href="model.html">Model</a>
 <a href="tasks.html">Tasks</a>
@@ -23,7 +24,13 @@
 <h1>Desalination Plant Simulation</h1>
 <p><strong>Single-pass seawater reverse osmosis (SWRO) plant — 1,000 m³/day permeate.</strong></p>
 <p>Design and build an interactive simulator for a small seawater RO plant producing drinking water. The plant takes in seawater, pressurises it against spiral-wound membranes, and splits it into a low-salinity permeate stream and a concentrated brine stream discharged through an energy-recovery device.</p>
-<p>Use the tabs on the left: <strong>Simulator</strong> to run the plant, <strong>Model</strong> for the equations, <strong>Tasks</strong> for what to do, and <strong>Validation</strong> to check the code against the three test cases.</p>
+<p>Use the tabs on the left: <strong>Results</strong> for the solved problem, <strong>Simulator</strong> to run the plant, <strong>Model</strong> for the equations, <strong>Tasks</strong> for what to do, and <strong>Validation</strong> to check the code against the three test cases.</p>
+<div class="card">
+<h3>Solved in brief — see the <a href="results.html">Results</a> page for the full tables</h3>
+<p><strong>Base case:</strong> Cp 196 mg/L, Jw 19.0 L/m²/h, SEC 5.21 / 2.34 kWh/m³, area required 2,198 m² — not feasible at 60 bar as configured; 61.2 bar closes the gap.</p>
+<p><strong>Cost:</strong> levelised cost $1.194/m³ with energy recovery; capital is the main driver (42.4%). The pressure exchanger saves $0.287/m³ ($95,564/yr).</p>
+<p><strong>Optimum:</strong> Pf 50 bar, R ≈ 47.5%, SEC 1.91 kWh/m³, with Cp ≈ 500 mg/L as the active constraint — but it needs 5,199 m², so it is not feasible on this train and not the lowest-cost design.</p>
+</div>
 
 <h2>Base case and configuration</h2>
 <table>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desalination Plant Simulation — Results</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h2>Desalination Plant Simulation</h2>
+<p>Single-pass seawater RO<br>1,000 m³/day</p>
+<a href="index.html">Home — Problem</a>
+<a href="results.html" class="active">Results — Solved</a>
+<a href="simulator.html">Simulator</a>
+<a href="model.html">Model</a>
+<a href="tasks.html">Tasks</a>
+<a href="validation.html">Validation</a>
+<p class="back">Runs entirely client-side.<br>GitHub Pages site.</p>
+</nav>
+<main class="main">
+<h1>Results — the problem solved</h1>
+<p>This page is the required results summary. Every number below was produced with the same solution-diffusion model in <code>model.js</code> that drives the <a href="simulator.html">Simulator</a> and <a href="validation.html">Validation</a> pages, so the live demo, the plots and this summary agree. Base case throughout: Cf = 35,000 mg/L, T = 25 °C, R = 40%, Pf = 60 bar, Qp = 1,000 m³/day, 56 elements / 2,083 m² installed.</p>
+
+<h2>Task 1 — Base case, solved</h2>
+<table>
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>Feed flow Qf</td><td>2,500 m³/day</td></tr>
+<tr><td>Concentrate flow Qc</td><td>1,500 m³/day</td></tr>
+<tr><td>Concentrate TDS Cc</td><td>58,203 mg/L</td></tr>
+<tr><td>Osmotic pressure, feed π<sub>feed</sub></td><td>27.3 bar</td></tr>
+<tr><td>Osmotic pressure, concentrate π<sub>conc</sub></td><td>45.4 bar</td></tr>
+<tr><td>Average osmotic pressure π<sub>avg</sub></td><td>36.3 bar</td></tr>
+<tr><td>Permeate osmotic pressure π<sub>p</sub></td><td>0.15 bar</td></tr>
+<tr><td>Net driving pressure NDP</td><td>22.3 bar</td></tr>
+<tr><td>Average flux Jw</td><td>19.0 L/m²/h</td></tr>
+<tr><td>Permeate TDS Cp</td><td>196 mg/L</td></tr>
+<tr><td>Salt rejection</td><td>99.4%</td></tr>
+<tr><td>Membrane area required A<sub>req</sub></td><td>2,198 m²</td></tr>
+<tr><td>SEC, no energy recovery</td><td>5.21 kWh/m³</td></tr>
+<tr><td>SEC, with pressure exchanger</td><td>2.34 kWh/m³</td></tr>
+</table>
+<p><strong>Feasibility verdict: not feasible as configured at 60 bar.</strong> The installed 2,083 m² implies a flux of 20.0 L/m²/h, which needs NDP = 20.0 / 0.85 = 23.5 bar, i.e. Pf ≈ 61.2 bar. At 60 bar the train delivers only 948 m³/day, not 1,000. Raising Pf to 61.2 bar (Cp then 186 mg/L, SEC with ERD 2.38 kWh/m³) closes the gap, or one more vessel / a larger area is needed.</p>
+
+<h2>Task 2 — Parametric study, solved</h2>
+<p>One variable at a time from the base case. The same curves are live on the <a href="simulator.html">Simulator</a> page.</p>
+<h3>Recovery, 30–50% (Pf 60 bar, 25 °C, 35,000 mg/L)</h3>
+<table>
+<tr><th>R</th><th>Cc (mg/L)</th><th>π<sub>avg</sub> (bar)</th><th>Jw (L/m²/h)</th><th>Cp (mg/L)</th><th>SEC with ERD (kWh/m³)</th><th>A<sub>req</sub> (m²)</th></tr>
+<tr><td>30%</td><td>49,933</td><td>33.1</td><td>21.7</td><td>156</td><td>2.48</td><td>1,922</td></tr>
+<tr><td>35%</td><td>53,753</td><td>34.6</td><td>20.4</td><td>173</td><td>2.40</td><td>2,041</td></tr>
+<tr><td>40%</td><td>58,203</td><td>36.3</td><td>19.0</td><td>196</td><td>2.34</td><td>2,198</td></tr>
+<tr><td>45%</td><td>63,450</td><td>38.4</td><td>17.2</td><td>227</td><td>2.29</td><td>2,417</td></tr>
+<tr><td>50%</td><td>69,726</td><td>40.8</td><td>15.2</td><td>274</td><td>2.25</td><td>2,743</td></tr>
+</table>
+<p>Why: higher recovery concentrates the brine, so π<sub>avg</sub> rises and NDP = Pf − Pp − ΔP/2 − (π<sub>avg</sub> − π<sub>p</sub>) falls, so Jw falls. Cp rises because the mean bulk concentration Cm rises and Jw falls, so Cp = B·(Cm − Cp)/Jw rises on both counts. SEC with ERD falls slightly because less feed is pressurised per m³ of permeate and more brine energy is recovered.</p>
+<h3>Feed pressure, 50–70 bar (R 40%, 25 °C, 35,000 mg/L)</h3>
+<table>
+<tr><th>Pf (bar)</th><th>NDP (bar)</th><th>Jw (L/m²/h)</th><th>Cp (mg/L)</th><th>SEC with ERD (kWh/m³)</th><th>A<sub>req</sub> (m²)</th></tr>
+<tr><td>50</td><td>12.5</td><td>10.6</td><td>349</td><td>1.97</td><td>3,933</td></tr>
+<tr><td>55</td><td>17.4</td><td>14.8</td><td>251</td><td>2.15</td><td>2,824</td></tr>
+<tr><td>60</td><td>22.3</td><td>19.0</td><td>196</td><td>2.34</td><td>2,198</td></tr>
+<tr><td>65</td><td>27.3</td><td>23.2</td><td>160</td><td>2.53</td><td>1,798</td></tr>
+<tr><td>70</td><td>32.2</td><td>27.4</td><td>136</td><td>2.71</td><td>1,520</td></tr>
+</table>
+<p>Why: NDP rises almost linearly with Pf (π<sub>avg</sub> barely changes), so Jw = A·NDP rises linearly and crosses the 25 L/m²/h limit at about 67 bar. Cp falls because salt flux Js ≈ B·Cm is nearly unchanged while Jw rises, diluting the permeate. SEC rises because more pressure is applied per m³ of permeate.</p>
+<h3>Temperature, 15–35 °C (R 40%, Pf 60 bar, 35,000 mg/L)</h3>
+<table>
+<tr><th>T (°C)</th><th>Jw (L/m²/h)</th><th>Cp (mg/L)</th><th>SEC with ERD (kWh/m³)</th><th>A<sub>req</sub> (m²)</th></tr>
+<tr><td>15</td><td>14.1</td><td>134</td><td>2.34</td><td>2,962</td></tr>
+<tr><td>20</td><td>16.3</td><td>162</td><td>2.34</td><td>2,552</td></tr>
+<tr><td>25</td><td>19.0</td><td>196</td><td>2.34</td><td>2,198</td></tr>
+<tr><td>30</td><td>22.0</td><td>236</td><td>2.34</td><td>1,892</td></tr>
+<tr><td>35</td><td>25.6</td><td>285</td><td>2.34</td><td>1,629</td></tr>
+</table>
+<p>Why: A rises 3% per °C and B rises 7% per °C, so both Jw and salt passage rise; Cp rises because B rises faster than A. Jw exceeds 25 L/m²/h at 35 °C. SEC is unchanged in this model — the SEC equations contain Pf, flows and efficiencies only, with no temperature term — which is a stated model limitation, not a physical result.</p>
+<h3>Feed salinity, 30,000–40,000 mg/L (R 40%, Pf 60 bar, 25 °C)</h3>
+<table>
+<tr><th>Cf (mg/L)</th><th>π<sub>avg</sub> (bar)</th><th>Jw (L/m²/h)</th><th>Cp (mg/L)</th><th>SEC with ERD (kWh/m³)</th><th>A<sub>req</sub> (m²)</th></tr>
+<tr><td>30,000</td><td>31.2</td><td>23.3</td><td>137</td><td>2.34</td><td>1,786</td></tr>
+<tr><td>35,000</td><td>36.3</td><td>19.0</td><td>196</td><td>2.34</td><td>2,198</td></tr>
+<tr><td>40,000</td><td>41.5</td><td>14.6</td><td>290</td><td>2.34</td><td>2,850</td></tr>
+</table>
+<p>Why: higher Cf raises π<sub>avg</sub>, so NDP and Jw fall, while Cm rises, so Cp rises on both counts. SEC is again unchanged in this model for the same reason as above.</p>
+
+<h2>Task 3 — Energy and cost, solved</h2>
+<p>Base case with energy recovery, 8,000 h/yr, 333,000 m³/yr permeate.</p>
+<table>
+<tr><th>Item</th><th>$/yr</th><th>$/m³</th><th>Share</th></tr>
+<tr><td>Annualised capital — $1.80m × CRF 0.0937</td><td>168,660</td><td>0.507</td><td>42.4%</td></tr>
+<tr><td>Electricity — 2.34 kWh/m³ × $0.10/kWh</td><td>77,922</td><td>0.234</td><td>19.6%</td></tr>
+<tr><td>Membrane replacement — 56 × $750 / 5 yr</td><td>8,400</td><td>0.025</td><td>2.1%</td></tr>
+<tr><td>Chemicals — $0.05/m³</td><td>16,650</td><td>0.050</td><td>4.2%</td></tr>
+<tr><td>Labour</td><td>90,000</td><td>0.270</td><td>22.6%</td></tr>
+<tr><td>Maintenance — 2% of CAPEX/yr</td><td>36,000</td><td>0.108</td><td>9.1%</td></tr>
+<tr><td><strong>Total levelised cost of water</strong></td><td><strong>397,632</strong></td><td><strong>1.194</strong></td><td><strong>100%</strong></td></tr>
+</table>
+<p>Without energy recovery, electricity is 5.21 × $0.10 = $0.521/m³, total $1.481/m³. <strong>The pressure exchanger saves $0.287/m³, i.e. $95,564/yr.</strong></p>
+<p><strong>Main cost driver: annualised capital (42.4%), followed by labour (22.6%).</strong> Design effort should therefore go first to reducing installed capital — membrane area / number of vessels, and the high-pressure system — rather than chasing small SEC gains, and to staffing / automation for a small plant. Electricity is only the third-largest item once energy recovery is fitted.</p>
+
+<h2>Task 4 — Optimisation, solved</h2>
+<p>Search Pf 50–70 bar, R 30–50%, minimise SEC with energy recovery, subject to Cp &lt; 500 mg/L, Jw &lt; 25 L/m²/h, Pf &lt; 82.7 bar.</p>
+<table>
+<tr><th>Optimum</th><th>Value</th></tr>
+<tr><td>Feed pressure Pf</td><td>50 bar — lower boundary of the search range</td></tr>
+<tr><td>Recovery R</td><td>≈ 47.5%</td></tr>
+<tr><td>SEC with ERD</td><td>1.91 kWh/m³</td></tr>
+<tr><td>Permeate TDS Cp</td><td>≈ 500 mg/L — active constraint</td></tr>
+<tr><td>Average flux Jw</td><td>8.0 L/m²/h</td></tr>
+<tr><td>Membrane area required</td><td>5,199 m²</td></tr>
+<tr><td>Feed / concentrate flow</td><td>2,106 / 1,106 m³/day; Cc 66,182 mg/L</td></tr>
+</table>
+<p>Why this point: SEC with ERD falls as Pf falls and as R rises, so the unconstrained minimum would be at the lowest Pf and highest R. At Pf = 50 bar, R = 50% gives Cp = 590 mg/L, which breaches the limit, so the optimum sits where Cp = 500 mg/L, at R ≈ 47.5%. The flux and pressure limits are not active there.</p>
+<p><strong>But it is not a feasible design for this train, and it is not the lowest-cost design.</strong> It needs 5,199 m² — 2.5× the installed 2,083 m² — and with the installed area it would deliver only about 401 m³/day. Its levelised cost on the fixed-CAPEX basis in Task 3 is $1.151/m³, only $0.043/m³ below the base case, and that ignores the extra membrane CAPEX the 5,199 m² would actually require. If the installed-area limit A<sub>req</sub> ≤ 2,083 m² is added, the optimum moves to Pf = 60 bar, R = 36.5%, SEC 2.38 kWh/m³, Cp 179 mg/L, Jw 20.0 L/m²/h — i.e. the area boundary, not the Cp boundary, sets it.</p>
+
+<h2>Deliverables — where each one is</h2>
+<table>
+<tr><th>Required deliverable</th><th>Where it is</th></tr>
+<tr><td>Public demo link</td><td>This site, live on GitHub Pages with no login</td></tr>
+<tr><td>Source repository</td><td><a href="https://github.com/raycolin101404-blip/Separations-Project">github.com/raycolin101404-blip/Separations-Project</a> — <code>index.html</code>, <code>results.html</code>, <code>simulator.html</code>, <code>model.html</code>, <code>tasks.html</code>, <code>validation.html</code>, <code>model.js</code>, <code>style.css</code>, <code>README.md</code></td></tr>
+<tr><td>README / documentation</td><td><code>README.md</code> in the repository, and the <a href="model.html">Model</a> page on this site</td></tr>
+<tr><td>Results summary</td><td>This page — Task 1 table, Task 2 tables, Task 3 cost build-up with main driver named, Task 4 optimum with active constraint and required area</td></tr>
+</table>
+<p class="small">All results were generated from the model in <code>model.js</code>. The <a href="validation.html">Validation</a> page re-runs the same code against the three test cases from the problem sheet.</p>
+</main>
+</div>
+</body>
+</html>

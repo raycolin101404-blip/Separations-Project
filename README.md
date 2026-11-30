@@ -11,11 +11,16 @@ Then the site is at `https://raycolin101404-blip.github.io/Separations-Project/`
 
 ## What is in this repository
 
-- `index.html` — Home: problem statement, base case, given data and cost data.
+- `index.html` — Home: problem statement, base case, given data and cost data,
+  plus a solved-in-brief summary.
+- `results.html` — **the solved problem**: Task 1 base-case table, Task 2
+  parametric tables with explanations, Task 3 cost build-up, Task 4
+  optimisation, and a deliverables map.
 - `simulator.html` — interactive simulator, three plots regenerated from the
   model, and the cost build-up.
 - `model.html` — model equations, assumptions and solution procedure.
-- `tasks.html` — Tasks 1–5, deliverables and how the work will be judged.
+- `tasks.html` — Tasks 1–5, each with its solved answer, deliverables and how
+  the work will be judged.
 - `validation.html` — validation panel for the three test cases.
 - `model.js` — the shared RO model (`solve()`, `lcow()`, chart drawing),
   used by the simulator and validation pages.
@@ -23,7 +28,16 @@ Then the site is at `https://raycolin101404-blip.github.io/Separations-Project/`
 - `.nojekyll` — tells GitHub Pages to serve the site as-is.
 
 Every page has the same left-hand sidebar. Each tab is a link to a separate
-page: Home, Simulator, Model, Tasks, Validation.
+page: Home, Results, Simulator, Model, Tasks, Validation.
+
+## Results in brief
+
+- Base case: Cp 196 mg/L, Jw 19.0 L/m²/h, SEC 5.21 / 2.34 kWh/m³, area
+  required 2,198 m² — not feasible at 60 bar; 61.2 bar closes the gap.
+- Levelised cost: $1.194/m³ with energy recovery; capital is the main
+  driver (42.4%); the pressure exchanger saves $95,564/yr.
+- Optimum: Pf 50 bar, R ≈ 47.5%, SEC 1.91 kWh/m³, Cp ≈ 500 mg/L (active
+  constraint), area required 5,199 m² — not feasible on this train.
 
 ## Model
 
