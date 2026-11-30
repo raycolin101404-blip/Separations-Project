@@ -70,10 +70,13 @@
 <p class="small">Flux vs feed pressure (current Cf, T, R). Permeate TDS vs recovery and SEC vs recovery (current Cf, T, Pf).</p>
 <p><strong>Average flux vs feed pressure</strong></p><canvas id="chFlux" width="900" height="220"></canvas>
 <p class="small" id="chFluxNote"></p>
+<p class="small">Average flux rises in a straight line with feed pressure, because raising Pf raises the net driving pressure by the same amount while the osmotic pressure stays fixed. The slope is the temperature-corrected permeability A<sub>T</sub>. The 25 L/m²/h design limit is crossed at about 67 bar for the base case, so pressure cannot be raised freely to cut membrane area.</p>
 <p><strong>Permeate TDS vs recovery</strong></p><canvas id="chCp" width="900" height="220"></canvas>
 <p class="small" id="chCpNote"></p>
+<p class="small">Permeate TDS rises with recovery: a higher recovery leaves a saltier concentrate, so the average osmotic pressure rises, the net driving pressure and water flux fall, and the nearly constant salt flux is diluted into less water. At 60 bar the 500 mg/L limit is reached at about 47–48% recovery.</p>
 <p><strong>SEC vs recovery</strong></p><canvas id="chSec" width="900" height="220"></canvas>
 <p class="small" id="chSecNote"></p>
+<p class="small">Both specific energy curves fall with recovery, because less feed water has to be pumped per cubic metre of permeate. The pressure exchanger saves the most at low recovery, where the concentrate flow is largest; at high recovery the two curves converge. Energy alone therefore favours high recovery, but permeate quality (above) limits how far it can go.</p>
 <p class="small">How the sliders affect the graphs: changing salinity, temperature, recovery or pressure shifts the curves, because those inputs change the model at every plotted point. The green dot is your current operating point — moving the slider for the variable on the x-axis moves the dot along its curve, even though the curve itself does not move.</p>
 <p class="small">Next: read the <a href="model.html">Model</a> page, or check the <a href="validation.html">Validation</a> page.</p>
 </main>
