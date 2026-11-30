@@ -68,8 +68,12 @@
 <h2>Plots — regenerated from the same model code</h2>
 <p class="small">Flux vs feed pressure (current Cf, T, R). Permeate TDS vs recovery and SEC vs recovery (current Cf, T, Pf).</p>
 <p><strong>Average flux vs feed pressure</strong></p><canvas id="chFlux" width="900" height="220"></canvas>
+<p class="small" id="chFluxNote"></p>
 <p><strong>Permeate TDS vs recovery</strong></p><canvas id="chCp" width="900" height="220"></canvas>
+<p class="small" id="chCpNote"></p>
 <p><strong>SEC vs recovery</strong></p><canvas id="chSec" width="900" height="220"></canvas>
+<p class="small" id="chSecNote"></p>
+<p class="small">How the sliders affect the graphs: changing salinity, temperature, recovery or pressure shifts the curves, because those inputs change the model at every plotted point. The green dot is your current operating point — moving the slider for the variable on the x-axis moves the dot along its curve, even though the curve itself does not move.</p>
 <p class="small">Next: read the <a href="model.html">Model</a> page, or check the <a href="validation.html">Validation</a> page.</p>
 </main>
 </div>
@@ -93,9 +97,12 @@ function update(){
   setC('cCap',cost.cap); setC('cElec',cost.elec); setC('cMemb',cost.memb);
   document.getElementById('cChemS').textContent=fmt(cost.chem/cost.tot*100,1)+'%'; document.getElementById('cLabS').textContent=fmt(cost.lab/cost.tot*100,1)+'%'; document.getElementById('cMaintS').textContent=fmt(cost.maint/cost.tot*100,1)+'%';
   document.getElementById('cTot').textContent=fmt(cost.tot,3);
-  let xs=[], ys=[]; for(let p=40;p<=70;p+=2){xs.push(p); ys.push(solve(Cf,T,R,p).Jw);} draw('chFlux',xs,[{label:'Jw (L/m²/h)',y:ys}]);
-  xs=[]; ys=[]; for(let rr=30;rr<=75;rr+=3){xs.push(rr); ys.push(solve(Cf,T,rr/100,Pf).Cp);} draw('chCp',xs,[{label:'Cp (mg/L)',y:ys}]);
-  xs=[]; let y1=[], y2=[]; for(let rr=30;rr<=75;rr+=3){xs.push(rr); const s=solve(Cf,T,rr/100,Pf); y1.push(s.secNo); y2.push(s.secEr);} draw('chSec',xs,[{label:'SEC no ERD',y:y1},{label:'SEC with ERD',y:y2}]);
+  let xs=[], ys=[]; for(let p=15;p<=83;p+=2){xs.push(p); ys.push(solve(Cf,T,R,p).Jw);} draw('chFlux',xs,[{label:'Jw (L/m²/h)',y:ys}],{x:Pf,y:r.Jw});
+  document.getElementById('chFluxNote').textContent='Current point: Pf = '+Pf+' bar, Jw = '+fmt(r.Jw,1)+' L/m²/h.';
+  xs=[]; ys=[]; for(let rr=30;rr<=75;rr+=3){xs.push(rr); ys.push(solve(Cf,T,rr/100,Pf).Cp);} draw('chCp',xs,[{label:'Cp (mg/L)',y:ys}],{x:R*100,y:r.Cp});
+  document.getElementById('chCpNote').textContent='Current point: R = '+Math.round(R*100)+'%, Cp = '+fmt(r.Cp,0)+' mg/L.';
+  xs=[]; let y1=[], y2=[]; for(let rr=30;rr<=75;rr+=3){xs.push(rr); const s=solve(Cf,T,rr/100,Pf); y1.push(s.secNo); y2.push(s.secEr);} draw('chSec',xs,[{label:'SEC no ERD',y:y1},{label:'SEC with ERD',y:y2}],{x:R*100,y:sec});
+  document.getElementById('chSecNote').textContent='Current point: R = '+Math.round(R*100)+'%, SEC = '+fmt(sec,2)+' kWh/m³'+(erd?' (with energy recovery)':' (no energy recovery)')+'.';
 }
 ['cf','temp','rec','pf','erd'].forEach(id=>document.getElementById(id).addEventListener('input',update));
 document.getElementById('baseBtn').addEventListener('click',()=>{document.getElementById('cf').value=35000;document.getElementById('temp').value=25;document.getElementById('rec').value=40;document.getElementById('pf').value=60;document.getElementById('erd').checked=true;update();});

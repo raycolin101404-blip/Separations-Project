@@ -33,21 +33,33 @@ function lcow(sec) {
   return { cap, elec, memb, chem, lab, maint, tot };
 }
 function fmt(n, d = 1) { return n === Infinity ? '—' : n.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d }); }
-function draw(canvasId, xs, series) {
+function draw(canvasId, xs, series, current) {
   const c = document.getElementById(canvasId); if (!c) return;
   const ctx = c.getContext('2d');
   const W = c.width, H = c.height; ctx.clearRect(0, 0, W, H);
   const allY = series.flatMap(s => s.y); let ymin = Math.min(...allY), ymax = Math.max(...allY);
+  if (current) { ymin = Math.min(ymin, current.y); ymax = Math.max(ymax, current.y); }
   if (ymax - ymin < 1e-9) { ymax = ymin + 1; } ymin = Math.min(0, ymin);
   const y0 = H - 28, y1 = 12, x0 = 52, x1 = W - 12;
+  const xPos = x => x0 + (x - xs[0]) / (xs[xs.length - 1] - xs[0]) * (x1 - x0);
+  const yPos = y => y0 - (y - ymin) / (ymax - ymin) * (y0 - y1);
   ctx.strokeStyle = '#dbe4ea'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.stroke();
   ctx.fillStyle = '#51606e'; ctx.font = '12px sans-serif';
   ctx.fillText(fmt(ymax, 1), 4, y1 + 4); ctx.fillText(fmt(ymin, 1), 4, y0);
   series.forEach((s, si) => {
     ctx.strokeStyle = si === 0 ? '#0b6fa4' : '#c0392b'; ctx.lineWidth = 2; ctx.beginPath();
-    s.y.forEach((y, i) => { const x = x0 + (xs[i] - xs[0]) / (xs[xs.length - 1] - xs[0]) * (x1 - x0); const yy = y0 - (y - ymin) / (ymax - ymin) * (y0 - y1); i ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); });
+    s.y.forEach((y, i) => { const x = xPos(xs[i]), yy = yPos(y); i ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); });
     ctx.stroke();
     ctx.fillStyle = ctx.strokeStyle; ctx.fillText(s.label, x0 + 8 + si * 150, 16);
   });
+  // Current operating point: moving any slider moves this dot, even the
+  // slider for the variable on the x-axis (whose curve alone would not move).
+  if (current && current.x >= xs[0] && current.x <= xs[xs.length - 1]) {
+    const px = xPos(current.x), py = yPos(current.y);
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#137333'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(px, y0); ctx.lineTo(px, py); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#137333'; ctx.beginPath(); ctx.arc(px, py, 6, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, 6, 0, 2 * Math.PI); ctx.stroke();
+  }
   ctx.fillStyle = '#51606e'; ctx.fillText(String(xs[0]), x0, y0 + 16); ctx.fillText(String(xs[xs.length - 1]), x1 - 40, y0 + 16);
 }
